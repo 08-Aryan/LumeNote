@@ -1,70 +1,115 @@
 # LumeNote Deployment Guide
 
-This guide covers deployment options for LumeNote using the configurations provided in the repository.
+This guide provides simple, step-by-step instructions to deploy LumeNote.
 
-## Option 1: Render.com (Recommended for ease of use)
-We have included a `render.yaml` Blueprint which automates the entire deployment.
+---
 
-1.  **Push Code**: Ensure your code is pushed to your GitHub repository.
-2.  **Create Account**: Log in to [Render.com](https://render.com/).
-3.  **New Blueprint**: Click **New +** -> **Blueprint**.
-4.  **Connect Repo**: Connect your `LumeNote` GitHub repository.
-5.  **Service Name**: Give it a name (e.g., `lumenote-prod`).
-6.  **Apply**: Render will automatically detect `render.yaml` and create:
-    *   **PostgreSQL Database** (Managed)
-    *   **Redis** (Managed)
-    *   **Backend Web Service** (Python/Gunicorn)
-    *   **Frontend Static Site** (React/Nginx)
-7.  **Environment Variables**:
-    *   Most variables are set automatically in `render.yaml`.
-    *   **Manual Override Required in Dashboard**: The following variables usually need to be set manually in the Render Dashboard (under **Environment** for the specific service) to keep secrets safe:
-        *   `SECRET_KEY`: A random secure string.
-        *   `GOOGLE_CLIENT_ID`: From Google Cloud Console.
-        *   `GOOGLE_CLIENT_SECRET`: From Google Cloud Console.
-        *   `SUPABASE_URL`: Your Supabase Project URL.
-        *   `SUPABASE_KEY`: Your Supabase Anon Key.
-        *   **`CORS_ORIGINS`**: **CRITICAL**: Once deployed, copy your Frontend URL (e.g., `https://lumenote-frontend.onrender.com`) and add it here. Without this, the frontend cannot talk to the backend.
+## Option 1: Render.com (Easiest / Automated)
+**Best for:** Getting online quickly with zero configuration.
 
-## Option 2: Docker / VPS (Self-Hosted)
-Use this option if you have a VPS (DigitalOcean, AWS EC2, Linode) with Docker and Docker Compose installed.
+### Prerequisites
+*   A [GitHub](https://github.com/) account (where this code is hosted).
+*   A [Render](https://render.com/) account (Free tier works).
 
-1.  **Clone Repository**:
+### Steps
+1.  **Login to Render**: Go to your [Render Dashboard](https://dashboard.render.com/).
+2.  **Create Blueprint**:
+    *   Click the **New +** button in the top right.
+    *   Select **Blueprint**.
+3.  **Connect Repository**:
+    *   Find your repo (`LumeNote`) in the list and click **Connect**.
+4.  **Configure**:
+    *   **Service Group Name**: Enter `lumenote` (or any name you like).
+    *   Click **Apply**.
+5.  **Wait for Build**:
+    *   Render will read the `render.yaml` file and automatically create your Database, Redis, Backend, and Frontend.
+    *   This may take 5-10 minutes. Watch the logs!
+
+### ⚠️ Critical Final Step: Connect Frontend to Backend
+Once the deployment finishes, the "Backend" and "Frontend" services will be live, **but they won't talk to each other yet**.
+
+1.  **Find Frontend URL**:
+    *   Go to your Render Dashboard.
+    *   Click on the **lumenote-frontend** service.
+    *   Copy the URL (e.g., `https://lumenote-frontend.onrender.com`).
+2.  **Update Backend**:
+    *   Go back to the Dashboard.
+    *   Click on the **lumenote-backend** service.
+    *   Click **Environment** in the sidebar.
+    *   Add a new environment variable:
+        *   **Key**: `CORS_ORIGINS`
+        *   **Value**: `https://lumenote-frontend.onrender.com` (The URL you just copied).
+    *   *Optional*: Add your real secrets here too (`GOOGLE_CLIENT_ID`, `SUPABASE_URL`, etc.).
+    *   Click **Save Changes**. The backend will restart automatically.
+
+**Done!** Your app is live.
+
+---
+
+## Option 2: Manual / Local Deployment
+**Best for:** Running on your own computer or a generic Linux server.
+
+### Prerequisites
+*   **Python 3.11** or higher.
+*   **Node.js 20** or higher.
+*   **PostgreSQL** and **Redis** running locally (or use the provided `docker-compose.yml` just for DBs).
+
+### 1. Database Setup
+Ensure Postgres and Redis are running.
+```bash
+# Easy way: Use Docker just for the databases
+docker-compose up -d db redis
+```
+
+### 2. Backend Setup
+Open a terminal in the `LumeNote/` folder:
+
+1.  **Navigate to backend**:
     ```bash
-    git clone https://github.com/08-Aryan/LumeNote.git
-    cd LumeNote
+    cd backend
     ```
-2.  **Setup Environment**:
-    Create a `.env` file in the root directory (or ensure `backend/.env` is loaded depending on your preference, but `docker-compose.prod.yml` expects vars in the shell or `.env` file).
+2.  **Create Virtual Env**:
     ```bash
-    export SECRET_KEY=your_production_secret
-    export SUPABASE_URL=...
-    export SUPABASE_KEY=...
-    export GOOGLE_CLIENT_ID=...
-    export GOOGLE_CLIENT_SECRET=...
-    export CORS_ORIGINS=http://your-domain.com
+    python -m venv venv
+    source venv/bin/activate  # Windows: venv\Scripts\activate
     ```
-3.  **Run Containers**:
-    Use the production compose file. This builds optimized images (multistage frontend).
+3.  **Install Libraries**:
     ```bash
-    docker-compose -f docker-compose.prod.yml up -d --build
+    pip install -r requirements.txt
     ```
-4.  **Access**:
-    *   Frontend: `http://your-server-ip` (Port 80)
-    *   Backend: `http://your-server-ip:8000`
+4.  **Set Environment Variables**:
+    Create a `.env` file in `backend/` and fill it in (copy `.env.example`).
+5.  **Run Server**:
+    ```bash
+    uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ```
+    *Backend is now running at http://localhost:8000*
 
-## Option 3: Manual Deployment (Traditional)
-### Backend
-1.  Install Python 3.11+.
-2.  `pip install -r backend/requirements.txt`.
-3.  Run Gunicorn:
-    ```bash
-    gunicorn app.main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
-    ```
-### Frontend
-1.  Install Node.js 20+.
-2.  `npm install && npm run build`.
-3.  Serve the `dist/` specific folder using Nginx, Apache, or `serve`.
+### 3. Frontend Setup
+Open a **new** terminal window in the `LumeNote/` folder:
 
-## Post-Deployment Check
-- Verify **CORS** settings to allow your frontend domain to talk to the backend.
-- Ensure **Database Migrations** run (The app runs `init_db()` on startup, which handles basic schema creation).
+1.  **Navigate to frontend**:
+    ```bash
+    cd frontend
+    ```
+2.  **Install Libraries**:
+    ```bash
+    npm install
+    ```
+3.  **Build the App**:
+    ```bash
+    npm run build
+    ```
+    *This creates a `dist/` folder with the final files.*
+4.  **Serve the App**:
+    You can use any static server. A simple one is `serve`:
+    ```bash
+    npx serve -s dist -l 5173
+    ```
+    *Frontend is now running at http://localhost:5173*
+
+---
+
+## Troubleshooting
+*   **Frontend says "Network Error"**: You forgot to set `CORS_ORIGINS` in the backend to match the frontend URL.
+*   **Database Error**: Check that your `DATABASE_URL` is correct and Postgres is actually running.
