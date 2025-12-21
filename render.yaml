@@ -2,9 +2,11 @@ services:
   # Backend Web Service
   - type: web
     name: lumenote-backend
+    plan: free
     env: python
     rootDir: backend
     buildCommand: "pip install -r requirements.txt"
+    # Ensure this path matches your file structure (e.g., if main.py is in backend/app/)
     startCommand: "gunicorn app.main:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT"
     healthCheckPath: /health
     envVars:
@@ -21,44 +23,38 @@ services:
           property: connectionString
       - key: ENVIRONMENT
         value: production
-      - key: CORS_ORIGINS
-        sync: false
+      - key: STORAGE_PROVIDER
+        value: supabase
+      # The following must be manually added in the Render Dashboard once the Blueprint is created
       - key: SECRET_KEY
-        sync: false # Set in dashboard
+        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      - key: STORAGE_PROVIDER
-        value: supabase
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_KEY
         sync: false
 
-  # Frontend Static Site
-  - type: web
+  # Frontend Static Site (FIXED TYPE)
+  - type: static_site
     name: lumenote-frontend
+    plan: free
     env: static
     rootDir: frontend
     buildCommand: "npm install && npm run build"
-    staticPublishPath: dist
+    staticPublishPath: ./dist
     envVars:
-      - key: NODE_VERSION
-        value: 20.9.0
       - key: VITE_API_URL
         fromService:
           type: web
           name: lumenote-backend
-          envVarKey: RENDER_EXTERNAL_URL
+          property: host
 
 databases:
-  # Managed PostgreSQL
   - name: lumenote-db
     databaseName: lumenote
-    user: lumenote_user
     plan: free
-
-  # Managed Redis
-  - name: lumenote-redis
-    plan: free
+# Note: Render Free Tier Redis is restricted in some regions.
+# If this fails, you may need the "starter" plan or an external Redis like Upstash.
