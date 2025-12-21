@@ -38,7 +38,7 @@ services:
         sync: false
 
   # Frontend Static Site (FIXED TYPE)
-  - type: static_site
+  - type: web
     name: lumenote-frontend
     plan: free
     env: static
