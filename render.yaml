@@ -37,6 +37,12 @@ services:
       - key: SUPABASE_KEY
         sync: false
 
+  # Redis Service
+  - type: redis
+    name: lumenote-redis
+    plan: free
+    ipAllowList: []
+
 databases:
   - name: lumenote-db
     databaseName: lumenote
