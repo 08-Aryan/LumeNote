@@ -37,21 +37,6 @@ services:
       - key: SUPABASE_KEY
         sync: false
 
-  # Frontend Static Site (FIXED TYPE)
-  - type: web
-    name: lumenote-frontend
-    plan: free
-    env: static
-    rootDir: frontend
-    buildCommand: "npm install && npm run build"
-    staticPublishPath: ./dist
-    envVars:
-      - key: VITE_API_URL
-        fromService:
-          type: web
-          name: lumenote-backend
-          property: host
-
 databases:
   - name: lumenote-db
     databaseName: lumenote
