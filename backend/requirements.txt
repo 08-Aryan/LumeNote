@@ -22,3 +22,4 @@ pymupdf  # Required for e2e test and PDF processing if needed
 
 # HTTP client
 httpx
+gunicorn

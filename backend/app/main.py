@@ -45,10 +45,14 @@ allowed_origins = [
 ]
 
 if settings.ENVIRONMENT == "production":
-    # Add your production frontend URLs here
-    allowed_origins = [
-        # "https://your-production-frontend.com"
-    ]
+    # Use CORS_ORIGINS env var, split by comma
+    import os
+    cors_origins_str = os.getenv("CORS_ORIGINS", "")
+    if cors_origins_str:
+        allowed_origins = [origin.strip() for origin in cors_origins_str.split(",") if origin.strip()]
+    else:
+        # Fallback/Default for production if not set (avoid open access)
+        allowed_origins = []
 
 app.add_middleware(
     CORSMiddleware,
