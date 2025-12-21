@@ -8,6 +8,11 @@ import { useAppStore, useBooks, useActiveNotes, useUser, useIsAuthenticated, use
 import { booksApi, notesApi, authApi } from '@/api';
 import { useStreak } from '@/hooks/useStreak';
 import { useNotes } from '@/hooks/useNotes';
+import { CreateBookModal } from './modals/CreateBookModal';
+import { RenameBookModal } from './modals/RenameBookModal';
+import { CreateNoteModal } from './modals/CreateNoteModal';
+import { RenameNoteModal } from './modals/RenameNoteModal';
+import { DeleteNoteModal } from './modals/DeleteNoteModal';
 
 const AppLayout = () => {
     const navigate = useNavigate();
@@ -40,19 +45,15 @@ const AppLayout = () => {
 
     // Local state for Modals
     const [showNewBookModal, setShowNewBookModal] = useState(false);
-    const [newBookTitle, setNewBookTitle] = useState('');
     const [isCreatingBook, setIsCreatingBook] = useState(false);
 
     const [bookToRename, setBookToRename] = useState<{ id: number, title: string } | null>(null);
-    const [renameBookTitle, setRenameBookTitle] = useState('');
 
     const [noteToRename, setNoteToRename] = useState<{ id: number, title: string } | null>(null);
-    const [renameNoteTitle, setRenameNoteTitle] = useState('');
     const [noteToDelete, setNoteToDelete] = useState<{ id: number, title: string } | null>(null);
 
     // New Note Modal state
     const [showNewNoteModal, setShowNewNoteModal] = useState(false);
-    const [newNoteTitle, setNewNoteTitle] = useState('');
     const [newNoteBookId, setNewNoteBookId] = useState<number | null>(null);
     const [isCreatingNote, setIsCreatingNote] = useState(false);
     const [pendingUploadFile, setPendingUploadFile] = useState<File | null>(null);
@@ -96,14 +97,11 @@ const AppLayout = () => {
     }, [logoutStore, navigate]);
 
     // Book Actions
-    const handleCreateBook = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newBookTitle.trim()) return;
+    const handleCreateBook = async (title: string) => {
         setIsCreatingBook(true);
         try {
-            const res = await booksApi.create(newBookTitle);
+            const res = await booksApi.create(title);
             setBooks([...books, res.data]);
-            setNewBookTitle('');
             setShowNewBookModal(false);
             setActiveBook(res.data.id);
             navigate(`/book/${res.data.id}`);
@@ -114,14 +112,12 @@ const AppLayout = () => {
         }
     };
 
-    const handleRenameBook = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!bookToRename || !renameBookTitle.trim()) return;
+    const handleRenameBook = async (title: string) => {
+        if (!bookToRename) return;
         try {
-            const res = await booksApi.update(bookToRename.id, renameBookTitle);
+            const res = await booksApi.update(bookToRename.id, title);
             setBooks(books.map(b => b.id === bookToRename.id ? res.data : b));
             setBookToRename(null);
-            setRenameBookTitle('');
         } catch (error) {
             console.error("Failed to rename book", error);
         }
@@ -140,7 +136,6 @@ const AppLayout = () => {
         // Show modal for title instead of immediate upload
         setPendingUploadFile(file);
         setNewNoteBookId(uploadBookIdRef.current);
-        setNewNoteTitle(file.name.replace('.pdf', '').replace(/[-_]/g, ' '));
         setShowNewNoteModal(true);
 
         // Reset input
@@ -151,14 +146,12 @@ const AppLayout = () => {
     // Note Actions - Now shows modal first
     const handleCreateNoteClick = (bookId: number) => {
         setNewNoteBookId(bookId);
-        setNewNoteTitle('');
         setPendingUploadFile(null);
         setShowNewNoteModal(true);
     };
 
-    const handleCreateNote = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newNoteBookId || !newNoteTitle.trim()) return;
+    const handleCreateNote = async (title: string) => {
+        if (!newNoteBookId) return;
 
         setIsCreatingNote(true);
         try {
@@ -175,8 +168,8 @@ const AppLayout = () => {
 
                 if (newNote) {
                     // Update the title
-                    await notesApi.update(newNote.id, { title: newNoteTitle });
-                    newNote.title = newNoteTitle;
+                    await notesApi.update(newNote.id, { title });
+                    newNote.title = title;
                     setNotes([...notes, newNote]);
                     setActiveBook(newNoteBookId);
                     setActiveNote(newNote.id);
@@ -185,7 +178,7 @@ const AppLayout = () => {
             } else {
                 // Create regular note
                 const newNote = await createNoteAction({
-                    title: newNoteTitle,
+                    title: title,
                     content: '',
                     order_index: `a${Date.now()}`,
                     book_id: newNoteBookId
@@ -202,24 +195,21 @@ const AppLayout = () => {
         } finally {
             setIsCreatingNote(false);
             setShowNewNoteModal(false);
-            setNewNoteTitle('');
             setNewNoteBookId(null);
             setPendingUploadFile(null);
         }
     };
 
-    const handleRenameNote = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!noteToRename || !renameNoteTitle.trim()) return;
+    const handleRenameNote = async (title: string) => {
+        if (!noteToRename) return;
         try {
-            const res = await notesApi.update(noteToRename.id, { title: renameNoteTitle });
+            const res = await notesApi.update(noteToRename.id, { title });
             // Using useNotes hook data directly since setNotes doesn't support functional updates
             // (books and notes variables are already from store via hooks)
             const updatedNotes = notes.map(n => n.id === noteToRename.id ? res.data : n);
             setNotes(updatedNotes);
 
             setNoteToRename(null);
-            setRenameNoteTitle('');
         } catch (error) {
             console.error("Failed to rename note", error);
         }
@@ -299,7 +289,6 @@ const AppLayout = () => {
                                                 <button
                                                     onClick={() => {
                                                         setBookToRename({ id: book.id, title: book.title });
-                                                        setRenameBookTitle(book.title);
                                                     }}
                                                     className="p-1 hover:bg-background rounded"
                                                     title="Rename Book"
@@ -357,7 +346,6 @@ const AppLayout = () => {
                                                                     <button
                                                                         onClick={() => {
                                                                             setNoteToRename({ id: note.id, title: note.title || '' });
-                                                                            setRenameNoteTitle(note.title || '');
                                                                         }}
                                                                         className="p-1 hover:bg-background rounded text-muted-foreground"
                                                                         title="Rename Note"
@@ -471,169 +459,45 @@ const AppLayout = () => {
             </main>
 
             {/* Modals */}
-            {/* New Book */}
-            {showNewBookModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl">
-                        <h2 className="text-xl font-semibold mb-4">Create New Book</h2>
-                        <form onSubmit={handleCreateBook}>
-                            <div className="space-y-4">
-                                <div>
-                                    <label htmlFor="newBookTitle" className="sr-only">Book Title</label>
-                                    <input
-                                        id="newBookTitle"
-                                        name="title"
-                                        type="text"
-                                        value={newBookTitle}
-                                        onChange={(e) => setNewBookTitle(e.target.value)}
-                                        placeholder="Book title..."
-                                        className="w-full p-3 rounded-lg border border-input bg-background"
-                                        autoFocus
-                                        autoComplete="off"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex gap-3 justify-end mt-4">
-                                <button type="button" onClick={() => setShowNewBookModal(false)} className="px-4 py-2 text-muted-foreground">Cancel</button>
-                                <button type="submit" disabled={isCreatingBook} className="bg-primary text-primary-foreground px-4 py-2 rounded-lg">
-                                    {isCreatingBook ? 'Creating...' : 'Create'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <CreateBookModal
+                isOpen={showNewBookModal}
+                onClose={() => setShowNewBookModal(false)}
+                onSubmit={handleCreateBook}
+                isSubmitting={isCreatingBook}
+            />
 
-            {/* Rename Book Modal */}
-            {bookToRename && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl">
-                        <h2 className="text-xl font-semibold mb-4">Rename Book</h2>
-                        <form onSubmit={handleRenameBook}>
-                            <div className="space-y-4">
-                                <div>
-                                    <label htmlFor="renameBookTitle" className="sr-only">New Book Title</label>
-                                    <input
-                                        id="renameBookTitle"
-                                        name="title"
-                                        type="text"
-                                        value={renameBookTitle}
-                                        onChange={(e) => setRenameBookTitle(e.target.value)}
-                                        className="w-full p-3 rounded-lg border border-input bg-background"
-                                        autoFocus
-                                        autoComplete="off"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex gap-3 justify-end mt-4">
-                                <button type="button" onClick={() => setBookToRename(null)} className="px-4 py-2 text-muted-foreground">Cancel</button>
-                                <button type="submit" className="bg-primary text-primary-foreground px-4 py-2 rounded-lg">Save</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <RenameBookModal
+                isOpen={!!bookToRename}
+                onClose={() => setBookToRename(null)}
+                onSubmit={handleRenameBook}
+                initialTitle={bookToRename?.title || ''}
+            />
 
-            {/* Rename Note Modal */}
-            {noteToRename && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl">
-                        <h2 className="text-xl font-semibold mb-4">Rename Note</h2>
-                        <form onSubmit={handleRenameNote}>
-                            <div className="space-y-4">
-                                <div>
-                                    <label htmlFor="renameNoteTitle" className="sr-only">New Note Title</label>
-                                    <input
-                                        id="renameNoteTitle"
-                                        name="title"
-                                        type="text"
-                                        value={renameNoteTitle}
-                                        onChange={(e) => setRenameNoteTitle(e.target.value)}
-                                        className="w-full p-3 rounded-lg border border-input bg-background"
-                                        autoFocus
-                                        autoComplete="off"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex gap-3 justify-end mt-4">
-                                <button type="button" onClick={() => setNoteToRename(null)} className="px-4 py-2 text-muted-foreground">Cancel</button>
-                                <button type="submit" className="bg-primary text-primary-foreground px-4 py-2 rounded-lg">Save</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <CreateNoteModal
+                isOpen={showNewNoteModal}
+                onClose={() => {
+                    setShowNewNoteModal(false);
+                    setPendingUploadFile(null);
+                    setNewNoteBookId(null);
+                }}
+                onSubmit={handleCreateNote}
+                isSubmitting={isCreatingNote}
+                pendingFile={pendingUploadFile}
+            />
 
-            {/* New Note Modal */}
-            {showNewNoteModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl">
-                        <h2 className="text-xl font-semibold mb-4">
-                            {pendingUploadFile ? 'Name Your PDF Note' : 'Create New Note'}
-                        </h2>
-                        {pendingUploadFile && (
-                            <p className="text-sm text-muted-foreground mb-3">
-                                File: {pendingUploadFile.name}
-                            </p>
-                        )}
-                        <form onSubmit={handleCreateNote}>
-                            <div className="space-y-4 mb-4">
-                                <div>
-                                    <label htmlFor="newNoteTitle" className="sr-only">Note Title</label>
-                                    <input
-                                        id="newNoteTitle"
-                                        name="title"
-                                        type="text"
-                                        value={newNoteTitle}
-                                        onChange={(e) => setNewNoteTitle(e.target.value)}
-                                        placeholder="Note title..."
-                                        className="w-full p-3 rounded-lg border border-input bg-background"
-                                        autoFocus
-                                        autoComplete="off"
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex gap-3 justify-end mt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setShowNewNoteModal(false);
-                                        setPendingUploadFile(null);
-                                        setNewNoteTitle('');
-                                        setNewNoteBookId(null);
-                                    }}
-                                    className="px-4 py-2 text-muted-foreground"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={isCreatingNote || !newNoteTitle.trim()}
-                                    className="bg-primary text-primary-foreground px-4 py-2 rounded-lg disabled:opacity-50"
-                                >
-                                    {isCreatingNote ? 'Creating...' : (pendingUploadFile ? 'Upload & Create' : 'Create')}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+            <RenameNoteModal
+                isOpen={!!noteToRename}
+                onClose={() => setNoteToRename(null)}
+                onSubmit={handleRenameNote}
+                initialTitle={noteToRename?.title || ''}
+            />
 
-            {/* Delete Note Confirmation Modal */}
-            {noteToDelete && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-card border border-border rounded-xl p-6 w-full max-w-md shadow-xl">
-                        <h2 className="text-xl font-semibold mb-2 text-destructive">Delete Note?</h2>
-                        <p className="text-muted-foreground mb-6">
-                            Are you sure you want to delete <strong>{noteToDelete.title}</strong>? This cannot be undone.
-                        </p>
-                        <div className="flex gap-3 justify-end">
-                            <button onClick={() => setNoteToDelete(null)} className="px-4 py-2 text-muted-foreground">Cancel</button>
-                            <button onClick={handleDeleteNote} className="bg-destructive text-destructive-foreground px-4 py-2 rounded-lg hover:bg-destructive/90">Delete</button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <DeleteNoteModal
+                isOpen={!!noteToDelete}
+                onClose={() => setNoteToDelete(null)}
+                onConfirm={handleDeleteNote}
+                noteTitle={noteToDelete?.title || ''}
+            />
             {/* Hidden File Input */}
             <input
                 type="file"

@@ -1,6 +1,6 @@
 # LumeNote
 
-LumeNote is a modern, AI-ready note-taking application designed for seamless PDF management and note organization. (Note: AI summarization features have been removed for this version).
+LumeNote is a modern, AI-ready note-taking application designed for seamless PDF management and note organization.
 
 ## Features
 - **PDF Management**: Upload, view, and manage PDF documents.
@@ -14,7 +14,15 @@ LumeNote is a modern, AI-ready note-taking application designed for seamless PDF
 - **Frontend**: React (Vite), TypeScript, Tailwind CSS.
 - **DevOps**: Docker & Docker Compose.
 
-## quick Start (Docker)
+## Getting Started (Docker)
+
+The recommended way to run LumeNote locally is using Docker Compose. This ensures all services (Frontend, Backend, Database, Redis) are configured correctly.
+
+### Prerequisites
+- [Docker & Docker Compose](https://www.docker.com/products/docker-desktop/)
+- [Git](https://git-scm.com/)
+
+### Installation & Run
 
 1.  **Clone the repository**:
     ```bash
@@ -23,27 +31,48 @@ LumeNote is a modern, AI-ready note-taking application designed for seamless PDF
     ```
 
 2.  **Environment Setup**:
-    Copy `.env.example` to `.env` in the `backend` directory.
+    Create a `.env` file in the `backend` directory. You can copy the example:
     ```bash
     cp backend/.env.example backend/.env
     ```
-    *Note: Update `backend/.env` with your Google OAuth credentials if needed.*
+    *Open `backend/.env` and update configuration if needed (e.g., Google OAuth credentials).*
 
-3.  **Run with Docker Compose**:
+3.  **Start the Application**:
+    Build and start the services:
     ```bash
     docker-compose up --build
     ```
-    - Frontend: `http://localhost:5173`
-    - Backend API: `http://localhost:8000`
-    - API Docs: `http://localhost:8000/docs`
 
-## Local Development
+    This command will:
+    - Build the Backend and Frontend images.
+    - Start PostgreSQL and Redis containers.
+    - Start the Backend API and Frontend Dev Server.
+
+### Accessing the App
+
+- **Frontend**: [http://localhost:5173](http://localhost:5173)
+- **Backend API**: [http://localhost:8000](http://localhost:8000)
+- **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+### Stopping the App
+To stop the application and remove containers:
+```bash
+docker-compose down
+```
+To stop and remove volumes (database data):
+```bash
+docker-compose down -v
+```
+
+## Manual Local Development (Optional)
+
+If you prefer to run services manually without Docker, follow these steps.
 
 ### Backend
 1.  Navigate to `backend`: `cd backend`
 2.  Create virtual env: `python -m venv venv` & `source venv/bin/activate`
 3.  Install deps: `pip install -r requirements.txt`
-4.  Run DB (verify correct settings in `.env`): `docker-compose up -d db redis`
+4.  Ensure PostgreSQL and Redis are running locally.
 5.  Start server: `uvicorn app.main:app --reload`
 
 ### Frontend
