@@ -17,7 +17,13 @@ We have included a `render.yaml` Blueprint which automates the entire deployment
     *   **Frontend Static Site** (React/Nginx)
 7.  **Environment Variables**:
     *   Most variables are set automatically in `render.yaml`.
-    *   **Secret Keys**: You may need to manually update `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SUPABASE_URL`, and `SUPABASE_KEY` in the Render Dashboard under **Environment** if they aren't picked up or if you want to keep them out of the code.
+    *   **Manual Override Required in Dashboard**: The following variables usually need to be set manually in the Render Dashboard (under **Environment** for the specific service) to keep secrets safe:
+        *   `SECRET_KEY`: A random secure string.
+        *   `GOOGLE_CLIENT_ID`: From Google Cloud Console.
+        *   `GOOGLE_CLIENT_SECRET`: From Google Cloud Console.
+        *   `SUPABASE_URL`: Your Supabase Project URL.
+        *   `SUPABASE_KEY`: Your Supabase Anon Key.
+        *   **`CORS_ORIGINS`**: **CRITICAL**: Once deployed, copy your Frontend URL (e.g., `https://lumenote-frontend.onrender.com`) and add it here. Without this, the frontend cannot talk to the backend.
 
 ## Option 2: Docker / VPS (Self-Hosted)
 Use this option if you have a VPS (DigitalOcean, AWS EC2, Linode) with Docker and Docker Compose installed.
