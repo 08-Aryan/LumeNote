@@ -1,0 +1,24 @@
+# Core dependencies
+fastapi
+uvicorn[standard]
+pydantic[email]
+pydantic-settings
+
+# Database
+sqlalchemy[asyncio]
+asyncpg
+redis
+
+# Authentication
+python-jose[cryptography]
+passlib[bcrypt]
+
+# File handling
+python-multipart
+
+# AI & PDF
+pymupdf  # Required for e2e test and PDF processing if needed
+
+
+# HTTP client
+httpx

@@ -1,0 +1,1 @@
+# LumeNote Backend - Clean Architecture

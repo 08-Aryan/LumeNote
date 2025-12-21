@@ -1,0 +1,27 @@
+# General
+.DS_Store
+.idea/
+.vscode/
+*.log
+venv/
+__pycache__/
+*.pyc
+
+# Docker
+docker-data/
+postgres_data/
+redis_data/
+
+# Backend
+backend/.env
+backend/venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/uploads/pdfs/
+backend/uploads/temp/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/coverage/
