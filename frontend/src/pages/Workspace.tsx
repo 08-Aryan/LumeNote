@@ -3,10 +3,12 @@
  * Uses modular components and handles loading states.
  */
 import { useState, memo, useMemo, useCallback, useEffect } from 'react';
-import { FileText, Loader2, Upload, Pencil, Trash2 } from 'lucide-react';
+import { FileText, Loader2, Upload, Pencil, Trash2, BookOpen } from 'lucide-react';
 import { useAppStore } from '@/store';
 import { useNotes } from '@/hooks/useNotes';
+import { useBookPageNotes } from '@/hooks/useBookPageNotes';
 import { PDFViewer, MarkdownEditor } from '@/components/workspace';
+import { BookSummaryView } from '@/components/workspace/BookSummaryView';
 
 // Empty state
 const EmptyState = memo(({ onUpload, isUploading }: {
@@ -49,13 +51,31 @@ EmptyState.displayName = 'EmptyState';
 
 const Workspace = () => {
     const [editContent, setEditContent] = useState('');
+    const [showBookSummary, setShowBookSummary] = useState(false);
 
     const activeNoteId = useAppStore((state) => state.activeNoteId);
     const activeBookId = useAppStore((state) => state.activeBookId);
     const notes = useAppStore((state) => state.notes);
+    const books = useAppStore((state) => state.books);
     const setActiveNote = useAppStore((state) => state.setActiveNote);
 
     const { updateNote, deleteNote, uploadPdf, isUploading, error } = useNotes();
+
+    // Get notes for current book
+    const bookNotes = useMemo(() =>
+        notes.filter(n => n.book_id === activeBookId),
+        [notes, activeBookId]
+    );
+
+    const bookNoteIds = useMemo(() => bookNotes.map(n => n.id), [bookNotes]);
+
+    // Get all page notes for the book
+    const { allPageNotes } = useBookPageNotes(activeBookId, bookNoteIds);
+
+    const activeBook = useMemo(() =>
+        books.find(b => b.id === activeBookId),
+        [books, activeBookId]
+    );
 
     useEffect(() => {
         if (activeNoteId) {
@@ -103,9 +123,44 @@ const Workspace = () => {
         }
     };
 
-    // No active note - show empty state
+    // No active note - show empty state with book summary option
     if (!activeNote) {
-        return <EmptyState onUpload={handleUpload} isUploading={isUploading} />;
+        return (
+            <div className="h-full flex flex-col">
+                {/* Book Summary Button in header when no note selected */}
+                {activeBook && (
+                    <div className="h-12 border-b border-border flex items-center justify-between px-4 bg-card shrink-0">
+                        <span className="text-muted-foreground">Select a note to view</span>
+                        <button
+                            onClick={() => setShowBookSummary(true)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+                            title="View Book Summary"
+                        >
+                            <BookOpen size={16} />
+                            <span className="hidden sm:inline">Book Summary</span>
+                        </button>
+                    </div>
+                )}
+
+                <div className="flex-1">
+                    <EmptyState onUpload={handleUpload} isUploading={isUploading} />
+                </div>
+
+                {/* Book Summary View */}
+                {showBookSummary && activeBook && (
+                    <BookSummaryView
+                        bookTitle={activeBook.title}
+                        notes={bookNotes.map(n => ({ id: n.id, title: n.title || 'Untitled' }))}
+                        allPageNotes={allPageNotes}
+                        onNavigate={(noteId, _pageNumber) => {
+                            setActiveNote(noteId);
+                            setShowBookSummary(false);
+                        }}
+                        onClose={() => setShowBookSummary(false)}
+                    />
+                )}
+            </div>
+        );
     }
 
     const hasPdf = !!activeNote.pdf_source_url;
@@ -126,6 +181,16 @@ const Workspace = () => {
                 </span>
 
                 <div className="flex items-center gap-4">
+                    {/* Book Summary Button */}
+                    <button
+                        onClick={() => setShowBookSummary(true)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+                        title="View Book Summary"
+                    >
+                        <BookOpen size={16} />
+                        <span className="hidden sm:inline">Book Summary</span>
+                    </button>
+
                     {/* Action Buttons */}
                     <div className="flex items-center gap-1 border-l border-border pl-2">
                         <button
@@ -147,15 +212,14 @@ const Workspace = () => {
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 overflow-hidden relative">
+            <div className="flex-1 relative" style={{ height: 'calc(100vh - 48px)' }}>
                 {hasPdf ? (
-                    <div className="h-full flex flex-col">
-                        <div className="flex-1">
-                            <PDFViewer
-                                pdfUrl={activeNote.pdf_source_url}
-                                title={activeNote.title || undefined}
-                            />
-                        </div>
+                    <div className="h-full">
+                        <PDFViewer
+                            pdfUrl={activeNote.pdf_source_url}
+                            title={activeNote.title || undefined}
+                            noteId={activeNote.id}
+                        />
                     </div>
                 ) : (
                     <MarkdownEditor
@@ -205,6 +269,21 @@ const Workspace = () => {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* Book Summary View */}
+            {showBookSummary && activeBook && (
+                <BookSummaryView
+                    bookTitle={activeBook.title}
+                    notes={bookNotes.map(n => ({ id: n.id, title: n.title || 'Untitled' }))}
+                    allPageNotes={allPageNotes}
+                    onNavigate={(noteId, _pageNumber) => {
+                        setActiveNote(noteId);
+                        setShowBookSummary(false);
+                        // Note: Page navigation would require PDFViewer to accept initial page
+                    }}
+                    onClose={() => setShowBookSummary(false)}
+                />
             )}
         </div>
     );

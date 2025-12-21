@@ -245,11 +245,11 @@ const AppLayout = () => {
             <div className={`
                 fixed inset-y-0 left-0 z-40 bg-card/50 backdrop-blur-md border-r border-border transform transition-transform duration-300 ease-in-out
                 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-                md:relative md:translate-x-0
-                ${sidebarOpen ? 'md:w-64' : 'md:w-0 md:border-none md:overflow-hidden'}
-                w-64 
+                lg:relative lg:translate-x-0
+                ${sidebarOpen ? 'lg:w-72 xl:w-80' : 'lg:w-0 lg:border-none lg:overflow-hidden'}
+                w-72
             `}>
-                <div className="flex flex-col h-full w-64 md:w-full">
+                <div className="flex flex-col h-full w-72 lg:w-full">
                     <div className="p-4 flex-1 flex flex-col min-h-0">
                         <Link to="/dashboard" className="flex items-center gap-2 mb-6 shrink-0 hover:opacity-80 transition-opacity">
                             <BookOpen className="h-6 w-6 text-primary" />
@@ -398,7 +398,7 @@ const AppLayout = () => {
             {/* Sidebar Overlay for Mobile */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 bg-black/20 z-30 md:hidden backdrop-blur-sm"
+                    className="fixed inset-0 bg-black/20 z-30 lg:hidden backdrop-blur-sm"
                     onClick={toggleSidebar}
                 />
             )}

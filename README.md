@@ -3,11 +3,25 @@
 LumeNote is a modern, AI-ready note-taking application designed for seamless PDF management and note organization.
 
 ## Features
-- **PDF Management**: Upload, view, and manage PDF documents.
+
+### Core Features
+- **PDF Management**: Upload, view, and manage PDF documents with an integrated viewer.
 - **Note Taking**: Rich markdown editor for creating notes alongside your PDFs.
 - **Organization**: Group notes into Books for better structure.
 - **Secure**: User authentication with JWT and Google OAuth support.
 - **Modern UI**: Built with React, Tailwind CSS, and Shadcn/UI.
+
+### PDF Page Notes (New!)
+- **Page-Scoped Notes**: Add notes to specific pages in your PDFs. Notes are automatically linked to the page you're viewing.
+- **Contextual Sidebar**: A sidebar that updates in real-time showing notes for the current PDF page.
+- **PDF Summary View**: View all your page notes grouped by page number for easy revision.
+- **Book Summary View**: Aggregate all page notes across all PDFs in a book for comprehensive review.
+
+### PDF Viewer Features
+- **Scrollable PDF**: Continuous scroll through all pages with page tracking.
+- **Zoom Controls**: Zoom in/out with percentage display.
+- **Page Navigation**: Jump to any page with the floating toolbar.
+- **Responsive Design**: Works on desktop, laptop, and tablet screens.
 
 ## Tech Stack
 - **Backend**: FastAPI (Python), PostgreSQL, Redis.
