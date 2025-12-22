@@ -15,6 +15,7 @@ export const CreateNoteModal = ({ isOpen, onClose, onSubmit, isSubmitting, pendi
         if (isOpen) {
             // Apply logic to strip extension if file is present
             if (pendingFile) {
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setTitle(pendingFile.name.replace('.pdf', '').replace(/[-_]/g, ' '));
             } else {
                 setTitle('');

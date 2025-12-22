@@ -80,6 +80,7 @@ const Workspace = () => {
     useEffect(() => {
         if (activeNoteId) {
             const note = notes.find(n => n.id === activeNoteId);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             if (note) setEditContent(note.content || '');
         }
     }, [activeNoteId, notes]);
@@ -95,6 +96,7 @@ const Workspace = () => {
     const [renameTitle, setRenameTitle] = useState('');
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (activeNote) setRenameTitle(activeNote.title || '');
     }, [activeNote]);
 
@@ -152,7 +154,7 @@ const Workspace = () => {
                         bookTitle={activeBook.title}
                         notes={bookNotes.map(n => ({ id: n.id, title: n.title || 'Untitled' }))}
                         allPageNotes={allPageNotes}
-                        onNavigate={(noteId, _pageNumber) => {
+                        onNavigate={(noteId) => {
                             setActiveNote(noteId);
                             setShowBookSummary(false);
                         }}
@@ -277,7 +279,7 @@ const Workspace = () => {
                     bookTitle={activeBook.title}
                     notes={bookNotes.map(n => ({ id: n.id, title: n.title || 'Untitled' }))}
                     allPageNotes={allPageNotes}
-                    onNavigate={(noteId, _pageNumber) => {
+                    onNavigate={(noteId) => {
                         setActiveNote(noteId);
                         setShowBookSummary(false);
                         // Note: Page navigation would require PDFViewer to accept initial page

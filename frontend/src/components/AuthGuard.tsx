@@ -29,7 +29,7 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
             try {
                 const response = await authApi.getMe();
                 setUser(response.data);
-            } catch (error) {
+            } catch {
                 // Not authenticated - will redirect
             } finally {
                 setIsChecking(false);

@@ -63,8 +63,8 @@ const Login = () => {
             // Redirect to dashboard
             navigate('/dashboard');
 
-        } catch (err: any) {
-            setError(err.message || 'Login failed. Please try again.');
+        } catch (err: unknown) {
+            setError((err as { message?: string })?.message || 'Login failed. Please try again.');
         } finally {
             setIsLoading(false);
         }

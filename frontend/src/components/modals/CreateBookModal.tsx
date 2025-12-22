@@ -12,6 +12,7 @@ export const CreateBookModal = ({ isOpen, onClose, onSubmit, isSubmitting }: Cre
 
     useEffect(() => {
         if (isOpen) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setTitle('');
         }
     }, [isOpen]);

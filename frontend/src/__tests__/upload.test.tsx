@@ -5,20 +5,22 @@ import Workspace from '../pages/Workspace';
 // Mock store
 const mockSetActiveNote = vi.fn();
 const mockActiveNoteId = null;
-const mockNotes: any[] = [];
+const mockNotes: Array<{ id: number; book_id: number; title: string }> = [];
 
 vi.mock('@/store', () => {
     const useAppStoreMock = vi.fn((selector) => selector({
         activeNoteId: mockActiveNoteId,
         activeBookId: 1,
         notes: mockNotes,
+        books: [],
         setActiveNote: mockSetActiveNote
     }));
     Object.assign(useAppStoreMock, {
         getState: () => ({
             activeNoteId: mockActiveNoteId,
             activeBookId: 1,
-            notes: mockNotes
+            notes: mockNotes,
+            books: []
         }),
         setState: vi.fn(),
         subscribe: vi.fn(),
@@ -36,6 +38,13 @@ vi.mock('../hooks/useNotes', () => ({
         uploadPdf: mockUploadPdf,
         isUploading: false,
         error: null
+    })
+}));
+
+vi.mock('../hooks/useBookPageNotes', () => ({
+    useBookPageNotes: () => ({
+        allPageNotes: [],
+        isLoading: false
     })
 }));
 

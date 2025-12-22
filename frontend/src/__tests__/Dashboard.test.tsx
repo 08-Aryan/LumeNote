@@ -12,7 +12,7 @@ vi.mock('@/store', () => {
         user: { full_name: 'Test User', email: 'test@example.com' },
     };
 
-    const useAppStoreMock = (selector?: any) => {
+    const useAppStoreMock = (selector?: (state: typeof defaultState) => unknown) => {
         const state = {
             setBooks: vi.fn(),
             setActiveBook: vi.fn(),

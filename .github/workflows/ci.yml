@@ -76,6 +76,7 @@ jobs:
           ACCESS_TOKEN_EXPIRE_MINUTES: 30
           ENVIRONMENT: test
           STORAGE_PROVIDER: local
+          PYTHONPATH: .
         run: |
           pytest tests/ -v --tb=short
 

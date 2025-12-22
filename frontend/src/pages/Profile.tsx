@@ -40,9 +40,9 @@ const Profile = () => {
             const res = await usersApi.updateProfile({ email, full_name: fullName });
             setUser(res.data);
             setMessage({ type: 'success', text: 'Profile updated successfully' });
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Update failed:', error);
-            setMessage({ type: 'error', text: error.message || 'Failed to update profile' });
+            setMessage({ type: 'error', text: (error as { message?: string })?.message || 'Failed to update profile' });
         } finally {
             setIsSaving(false);
         }
@@ -63,8 +63,8 @@ const Profile = () => {
             setOldPassword('');
             setNewPassword('');
             setConfirmPassword('');
-        } catch (error: any) {
-            setPasswordMessage({ type: 'error', text: error.message || 'Failed to change password' });
+        } catch (error: unknown) {
+            setPasswordMessage({ type: 'error', text: (error as { message?: string })?.message || 'Failed to change password' });
         } finally {
             setIsChangingPassword(false);
         }
@@ -80,7 +80,7 @@ const Profile = () => {
             await usersApi.deleteAccount(); // Ensure this exists in api.ts or use fallback
             logout();
             navigate('/login');
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Delete failed:', error);
             setMessage({ type: 'error', text: 'Failed to delete account' });
         } finally {
