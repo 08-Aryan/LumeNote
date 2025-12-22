@@ -5,7 +5,7 @@ import axios, { AxiosError } from 'axios';
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { useAppStore } from './store';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 // Create axios instance with defaults
 export const api: AxiosInstance = axios.create({
@@ -99,9 +99,9 @@ export const usersApi = {
 };
 
 export const booksApi = {
-    list: () => api.get('/books'),
+    list: () => api.get('/books/'),
     get: (id: number) => api.get(`/books/${id}`),
-    create: (title: string) => api.post('/books', { title }),
+    create: (title: string) => api.post('/books/', { title }),
     update: (id: number, title: string) => api.patch(`/books/${id}`, { title }),
     delete: (id: number) => api.delete(`/books/${id}`),
 };
@@ -109,7 +109,7 @@ export const booksApi = {
 export const notesApi = {
     list: (bookId?: number) => {
         const params = bookId ? { book_id: bookId } : {};
-        return api.get('/notes', { params });
+        return api.get('/notes/', { params });
     },
     get: (id: number) => api.get(`/notes/${id}`),
     create: (data: {
@@ -117,7 +117,7 @@ export const notesApi = {
         content?: string;
         order_index: string;
         book_id?: number
-    }) => api.post('/notes', data),
+    }) => api.post('/notes/', data),
     update: (id: number, data: Partial<{ title: string; content: string }>) =>
         api.patch(`/notes/${id}`, data),
     reorder: (id: number, new_order_index: string, expected_version: number) =>

@@ -9,8 +9,12 @@ import { PDFSummaryView } from './PDFSummaryView';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 
-// Configure worker from unpkg CDN (mirrors npm packages directly)
-pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// Configure worker locally to match installed version exactly
+import 'pdfjs-dist/build/pdf.worker.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.min.mjs',
+    import.meta.url,
+).toString();
 
 interface PDFViewerProps {
     pdfUrl: string | null;

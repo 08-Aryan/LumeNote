@@ -135,6 +135,7 @@ const Login = () => {
                             className="w-full p-3 rounded-lg border border-input bg-background focus:outline-none focus:ring-2 focus:ring-primary"
                             placeholder="email@example.com"
                             required
+                            autoComplete="email"
                             disabled={isLoading || isGoogleLoading}
                         />
                     </div>
@@ -150,6 +151,7 @@ const Login = () => {
                             placeholder="••••••••"
                             required
                             minLength={6}
+                            autoComplete="current-password"
                             disabled={isLoading || isGoogleLoading}
                         />
                     </div>
