@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://redis:6379/0"
     
     # Environment
-    ENVIRONMENT: Literal["development", "production"] = "development"
+    ENVIRONMENT: Literal["development", "production", "test"] = "development"
 
     model_config = {"env_file": ".env", "extra": "ignore"}
 
