@@ -1,6 +1,7 @@
 from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+from sqlalchemy import func
 from app.models.user import User
 
 from app.repositories.base import BaseRepository
@@ -12,9 +13,9 @@ class UserRepository(BaseRepository[User]):
         super().__init__(User, db)
     
     async def get_by_email(self, email: str) -> Optional[User]:
-        """Get user by email."""
+        """Get user by email (case-insensitive)."""
         result = await self.db.execute(
-            select(User).filter(User.email == email)
+            select(User).filter(func.lower(User.email) == email.lower())
         )
         return result.scalars().first()
     

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime
 
@@ -7,7 +7,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     full_name: Optional[str] = None
-    password: str
+    password: str = Field(..., min_length=1)
 
 class UserLogin(UserBase):
     password: str
