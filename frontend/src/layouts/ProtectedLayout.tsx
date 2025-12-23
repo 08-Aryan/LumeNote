@@ -1,17 +1,11 @@
-/**
- * Auth Guard Component - Protects routes requiring authentication
- */
+
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useIsAuthenticated, useAppStore } from '@/store';
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
-import { useAppStore, useIsAuthenticated } from '@/store';
 import { authApi } from '@/api';
+import { Loader2 } from 'lucide-react';
 
-interface AuthGuardProps {
-    children: React.ReactNode;
-}
-
-const AuthGuard = ({ children }: AuthGuardProps) => {
+const ProtectedLayout = () => {
     const location = useLocation();
     const isAuthenticated = useIsAuthenticated();
     const setUser = useAppStore((state) => state.setUser);
@@ -19,18 +13,16 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
 
     useEffect(() => {
         const checkAuth = async () => {
-            // If already authenticated, skip check
             if (isAuthenticated) {
                 setIsChecking(false);
                 return;
             }
 
-            // Try to get user from API (cookie will be sent automatically)
             try {
                 const response = await authApi.getMe();
                 setUser(response.data);
             } catch {
-                // Not authenticated - will redirect
+                // Not authenticated
             } finally {
                 setIsChecking(false);
             }
@@ -39,7 +31,6 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
         checkAuth();
     }, [isAuthenticated, setUser]);
 
-    // Show loading while checking auth
     if (isChecking) {
         return (
             <div className="flex items-center justify-center h-screen bg-background">
@@ -48,12 +39,11 @@ const AuthGuard = ({ children }: AuthGuardProps) => {
         );
     }
 
-    // Redirect to login if not authenticated
     if (!isAuthenticated) {
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
-    return <>{children}</>;
+    return <Outlet />;
 };
 
-export default AuthGuard;
+export default ProtectedLayout;

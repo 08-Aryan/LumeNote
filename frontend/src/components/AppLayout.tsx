@@ -3,8 +3,8 @@
  */
 import { useEffect, useCallback, useRef, useState } from 'react';
 import { Outlet, useNavigate, Link } from 'react-router-dom';
-import { BookOpen, FileText, Plus, Check, Menu, ChevronRight, Loader2, Pencil, Trash2, Power, UploadCloud } from 'lucide-react';
-import { useAppStore, useBooks, useActiveNotes, useUser, useIsAuthenticated, useNotes as useStoreNotes } from '@/store';
+import { BookOpen, FileText, Plus, Check, Menu, ChevronRight, Loader2, Pencil, Trash2, UploadCloud } from 'lucide-react';
+import { useAppStore, useBooks, useActiveNotes, useIsAuthenticated, useNotes as useStoreNotes } from '@/store';
 import { booksApi, notesApi, authApi } from '@/api';
 import { useStreak } from '@/hooks/useStreak';
 import { useNotes } from '@/hooks/useNotes';
@@ -17,7 +17,6 @@ import { DeleteNoteModal } from './modals/DeleteNoteModal';
 const AppLayout = () => {
     const navigate = useNavigate();
     const isAuthenticated = useIsAuthenticated();
-    const user = useUser();
     const books = useBooks();
     const activeNotes = useActiveNotes();
     const notes = useStoreNotes();
@@ -30,9 +29,9 @@ const AppLayout = () => {
         setNotes,
         setActiveBook,
         setActiveNote,
+
         setUser,
-        toggleSidebar,
-        logout: logoutStore
+        toggleSidebar
     } = useAppStore();
 
     // Hooks
@@ -86,15 +85,6 @@ const AppLayout = () => {
     // Handle mobile responsiveness (close sidebar on route change on small screens)
     // For now simplistic approach: user manually toggles. 
     // But we can add window resize listener or use media query.
-
-    const handleLogout = useCallback(async () => {
-        try {
-            await authApi.logout();
-        } finally {
-            logoutStore();
-            navigate('/login');
-        }
-    }, [logoutStore, navigate]);
 
     // Book Actions
     const handleCreateBook = async (title: string) => {
@@ -409,17 +399,12 @@ const AppLayout = () => {
                     <div className="flex items-center gap-2">
                         <button
                             onClick={toggleSidebar}
-                            className="p-2 hover:bg-muted rounded"
+                            className="p-2 hover:bg-muted rounded text-primary"
                             title="Toggle Sidebar"
                         >
                             <Menu size={20} />
                         </button>
-                        <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
-                            Dashboard
-                        </Link>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        {/* Streak Indicator */}
+                        {/* Streak Indicator moved here or removed if redundant */}
                         <div
                             className={`flex items-center gap-2 px-3 py-1 rounded-full transition-colors ${isCheckedInToday
                                 ? 'bg-green-500/10 text-green-600'
@@ -434,22 +419,6 @@ const AppLayout = () => {
                             <span className="text-sm font-medium">
                                 {currentStreak}
                             </span>
-                        </div>
-
-                        {/* User Menu */}
-                        <div className="flex items-center gap-2">
-                            <Link to="/profile" title="Profile Settings">
-                                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium hover:opacity-80 transition-opacity">
-                                    {user?.email?.charAt(0).toUpperCase() || 'U'}
-                                </div>
-                            </Link>
-                            <button
-                                onClick={handleLogout}
-                                className="p-2 hover:bg-muted rounded text-destructive hover:text-destructive"
-                                title="Exit"
-                            >
-                                <Power size={18} />
-                            </button>
                         </div>
                     </div>
                 </header>

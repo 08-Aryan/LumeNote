@@ -1,9 +1,28 @@
 /**
- * MarkdownEditor - Simple markdown content editor.
- * For manual notes, not AI summaries.
+ * MarkdownEditor - MDX Editor integration
  */
-import { memo, useState, useCallback } from 'react';
-import { Save, Edit3 } from 'lucide-react';
+import { memo, useRef, useEffect } from 'react';
+import {
+    MDXEditor,
+    type MDXEditorMethods,
+    headingsPlugin,
+    listsPlugin,
+    quotePlugin,
+    thematicBreakPlugin,
+    markdownShortcutPlugin,
+    codeBlockPlugin,
+    codeMirrorPlugin,
+    linkPlugin,
+    linkDialogPlugin,
+    toolbarPlugin,
+    UndoRedo,
+    BoldItalicUnderlineToggles,
+    ListsToggle,
+    BlockTypeSelect,
+    CreateLink,
+    InsertCodeBlock
+} from '@mdxeditor/editor';
+import '@mdxeditor/editor/style.css';
 
 interface MarkdownEditorProps {
     content: string;
@@ -15,72 +34,55 @@ interface MarkdownEditorProps {
 const MarkdownEditor = memo(({
     content,
     onChange,
-    onSave,
+    onSave: _onSave, // MDXEditor handles state internaly, but we might want to trigger save manually or auto-save
     readOnly = false
 }: MarkdownEditorProps) => {
-    const [isEditing, setIsEditing] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const editorRef = useRef<MDXEditorMethods>(null);
 
-    const handleSave = useCallback(async () => {
-        setIsSaving(true);
-        try {
-            await onSave();
-            setIsEditing(false);
-        } finally {
-            setIsSaving(false);
-        }
-    }, [onSave]);
-
-    if (readOnly || !isEditing) {
-        return (
-            <div className="h-full p-8 overflow-auto max-w-3xl mx-auto">
-                <div className="flex justify-end mb-4">
-                    {!readOnly && (
-                        <button
-                            onClick={() => setIsEditing(true)}
-                            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-muted hover:bg-muted/80 rounded transition-colors"
-                        >
-                            <Edit3 size={14} />
-                            Edit
-                        </button>
-                    )}
-                </div>
-                <div className="prose dark:prose-invert max-w-none whitespace-pre-wrap">
-                    {content || <span className="text-muted-foreground italic">No content yet. Click Edit to add notes.</span>}
-                </div>
-            </div>
-        );
-    }
+    // Update editor content if prop changes externally (e.g. switching notes)
+    useEffect(() => {
+        editorRef.current?.setMarkdown(content);
+    }, [content]);
 
     return (
-        <div className="h-full flex flex-col p-4">
-            <div className="flex justify-end mb-2 gap-2">
-                <button
-                    onClick={() => setIsEditing(false)}
-                    className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                    Cancel
-                </button>
-                <button
-                    onClick={handleSave}
-                    disabled={isSaving}
-                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90 disabled:opacity-50 transition-colors"
-                >
-                    <Save size={14} />
-                    {isSaving ? 'Saving...' : 'Save'}
-                </button>
-            </div>
-            <textarea
-                name="content"
-                aria-label="Markdown Note Content"
-                value={content}
-                onChange={(e) => onChange(e.target.value)}
-                className="flex-1 w-full p-4 bg-background border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary font-mono text-sm"
-                placeholder="Write your notes here... Markdown is supported."
+        <div className="h-full flex flex-col md-editor-wrapper bg-background">
+            <MDXEditor
+                ref={editorRef}
+                markdown={content}
+                onChange={onChange}
+                readOnly={readOnly}
+                className="h-full w-full dark:text-foreground"
+                contentEditableClassName="prose dark:prose-invert max-w-none h-full outline-none px-8 py-6"
+                plugins={[
+                    headingsPlugin(),
+                    listsPlugin(),
+                    quotePlugin(),
+                    thematicBreakPlugin(),
+                    markdownShortcutPlugin(),
+                    codeBlockPlugin({ defaultCodeBlockLanguage: 'javascript' }),
+                    codeMirrorPlugin({ codeBlockLanguages: { js: 'JavaScript', css: 'CSS', txt: 'text', tsx: 'TypeScript' } }),
+                    linkPlugin(),
+                    linkDialogPlugin(),
+                    toolbarPlugin({
+                        toolbarContents: () => (
+                            <>
+                                {' '}
+                                <UndoRedo />
+                                <BoldItalicUnderlineToggles />
+                                <ListsToggle />
+                                <BlockTypeSelect />
+                                <CreateLink />
+                                <InsertCodeBlock />
+                            </>
+                        )
+                    })
+                ]}
+                autoFocus
             />
         </div>
     );
 });
+
 MarkdownEditor.displayName = 'MarkdownEditor';
 
 export default MarkdownEditor;

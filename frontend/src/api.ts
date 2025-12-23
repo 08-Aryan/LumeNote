@@ -45,6 +45,7 @@ api.interceptors.response.use(
 
             // Only redirect if not already on login page
             if (!window.location.pathname.includes('/login')) {
+                console.log('Values of 401 interceptor redirecting to login from', window.location.pathname);
                 window.location.href = '/login';
             }
         }
